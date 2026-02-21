@@ -143,6 +143,102 @@ function drawFunction(fn, color, width = 3) {
   ctx.stroke();
 }
 
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawAxes();
+  drawFn(state.baseFn, "#60a5fa", 2.4);
+  drawFn(state.transformedFn, "#f472b6", 3.1);
+}
+
+function applyExpressions() {
+  try {
+    state.baseFn = compileExpr(ui.baseExpr.value);
+    state.transformedFn = compileExpr(ui.transformedExpr.value, { allowF: true });
+    for (const testX of [-2, -1, 0, 1, 2]) {
+      state.baseFn(testX); state.transformedFn(testX);
+    }
+    ui.errorBox.textContent = "";
+    return true;
+  } catch (err) {
+    ui.errorBox.textContent = `Expression error: ${err.message}`;
+    return false;
+  }
+}
+
+function animateTo(target, duration = 850) {
+  const start = { ...state.drawParams };
+  const t0 = performance.now();
+  state.animating = true;
+  function frame(now) {
+    const t = Math.min(1, (now - t0) / duration);
+    const e = 1 - (1 - t) ** 3;
+    for (const key of ["a", "b", "h", "k"]) state.drawParams[key] = start[key] + (target[key] - start[key]) * e;
+    state.params = { ...state.drawParams };
+    setParamLabels(state.params);
+    if (ui.transformedExpr.value.trim() === "a*f(b*(x-h))+k") {
+      ui.transformedExpr.value = `${state.params.a.toFixed(2)}*f(${state.params.b.toFixed(2)}*(x-${state.params.h.toFixed(2)}))+${state.params.k.toFixed(2)}`;
+    }
+    applyExpressions();
+    setNotation();
+    draw();
+    if (t < 1) requestAnimationFrame(frame);
+    else state.animating = false;
+  }
+  requestAnimationFrame(frame);
+}
+
+function syncParamsFromSliders() {
+  if (state.animating) return;
+  state.params = parseParams();
+  state.drawParams = { ...state.params };
+  setParamLabels(state.params);
+  applyExpressions();
+  setNotation();
+  draw();
+}
+
+ui.buildBtn.addEventListener("click", () => {
+  state.params = parseParams();
+  ui.transformedExpr.value = `${state.params.a.toFixed(2)}*f(${state.params.b.toFixed(2)}*(x-${state.params.h.toFixed(2)}))+${state.params.k.toFixed(2)}`;
+  applyExpressions();
+  setNotation();
+  draw();
+});
+
+ui.analyseBtn.addEventListener("click", () => {
+  const detected = detectABHK(ui.transformedExpr.value);
+  if (detected) {
+    state.params = detected;
+    for (const k of ["a", "b", "h", "k"]) ui[k].value = detected[k];
+    animateTo(detected, 1200);
+  } else {
+    state.params = parseParams();
+    if (applyExpressions()) { setNotation(); draw(); }
+    ui.errorBox.textContent ||= "Could not detect a,b,h,k automatically from g(x). Plotting custom g(x) directly.";
+  }
+});
+
+ui.resetBtn.addEventListener("click", () => {
+  ui.baseExpr.value = "x^2";
+  ui.transformedExpr.value = "a*f(b*(x-h))+k";
+  ui.a.value = 1; ui.b.value = 1; ui.h.value = 0; ui.k.value = 0;
+  state.params = { a: 1, b: 1, h: 0, k: 0 };
+  state.drawParams = { ...state.params };
+  setParamLabels(state.params);
+  applyExpressions();
+  setNotation();
+  draw();
+});
+
+[ui.a, ui.b, ui.h, ui.k].forEach(el => el.addEventListener("input", syncParamsFromSliders));
+[ui.baseExpr, ui.transformedExpr].forEach(el => el.addEventListener("input", () => {
+  if (applyExpressions()) { setNotation(); draw(); }
+}));
+
+setParamLabels(state.params);
+applyExpressions();
+setNotation();
+draw();
 function drawScene() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawAxes();

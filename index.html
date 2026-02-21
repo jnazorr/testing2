@@ -3,17 +3,48 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VCE Methods Function Transformations Lab</title>
+  <title>VCE Methods Transformation Studio</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header>
+    <h1>VCE Methods Transformation Studio</h1>
+    <p>Enter any base function, define a transformed function, and see notation, mapping, and animation.</p>
     <h1>VCE Methods Transformation Lab</h1>
     <p>Explore how translations, dilations, reflections, and stretches transform functions in real time.</p>
   </header>
 
   <main>
     <section class="panel controls">
+      <h2>Functions</h2>
+      <label for="baseExpr">Base function</label>
+      <div class="math-input">f(x) = <input id="baseExpr" value="x^2" /></div>
+
+      <label for="transformedExpr">Transformed function</label>
+      <div class="math-input">g(x) = <input id="transformedExpr" value="a*f(b*(x-h))+k" /></div>
+      <p class="hint">Use x with operators +, -, *, /, ^ and functions like sin, cos, tan, abs, sqrt, log, ln. In g(x), you can also use <code>f(...)</code>.</p>
+
+      <h3>Parameter Builder</h3>
+      <div class="slider-group">
+        <label for="a">a</label><input id="a" type="range" min="-4" max="4" step="0.1" value="1" /><span id="aValue">1.0</span>
+      </div>
+      <div class="slider-group">
+        <label for="b">b</label><input id="b" type="range" min="-4" max="4" step="0.1" value="1" /><span id="bValue">1.0</span>
+      </div>
+      <div class="slider-group">
+        <label for="h">h</label><input id="h" type="range" min="-6" max="6" step="0.1" value="0" /><span id="hValue">0.0</span>
+      </div>
+      <div class="slider-group">
+        <label for="k">k</label><input id="k" type="range" min="-6" max="6" step="0.1" value="0" /><span id="kValue">0.0</span>
+      </div>
+
+      <div class="buttons">
+        <button id="buildBtn">Build g(x) from sliders</button>
+        <button id="analyseBtn">Analyse & Animate</button>
+        <button id="resetBtn">Reset</button>
+      </div>
+
+      <p id="errorBox" class="error" aria-live="polite"></p>
       <h2>Transformation Controls</h2>
 
       <label for="baseFunction">Base function</label>
@@ -58,6 +89,23 @@
 
     <section class="panel graph-panel">
       <h2>Graph</h2>
+      <canvas id="graph" width="980" height="560"></canvas>
+      <div class="legend">
+        <span><i class="swatch original"></i> f(x)</span>
+        <span><i class="swatch transformed"></i> g(x)</span>
+      </div>
+    </section>
+
+    <section class="panel notation">
+      <h2>Notation & Simplified Form</h2>
+      <div class="equation-block">
+        <p id="notationLine"></p>
+        <p id="simplifiedLine"></p>
+      </div>
+      <h3>Step-by-step Mapping</h3>
+      <ol id="mappingList"></ol>
+      <h3>Detected Transformations</h3>
+      <ul id="transformList"></ul>
       <canvas id="graph" width="900" height="560"></canvas>
       <div class="legend">
         <span><i class="swatch original"></i> Original function</span>

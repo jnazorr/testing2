@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VCE Methods Function Transformations Lab</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>VCE Methods Transformation Lab</h1>
+    <p>Explore how translations, dilations, reflections, and stretches transform functions in real time.</p>
+  </header>
+
+  <main>
+    <section class="panel controls">
+      <h2>Transformation Controls</h2>
+
+      <label for="baseFunction">Base function</label>
+      <select id="baseFunction">
+        <option value="quadratic">f(x) = x²</option>
+        <option value="absolute">f(x) = |x|</option>
+        <option value="cubic">f(x) = x³</option>
+        <option value="sine">f(x) = sin(x)</option>
+      </select>
+
+      <div class="slider-group">
+        <label for="a">a (vertical stretch / reflection)</label>
+        <input id="a" type="range" min="-3" max="3" step="0.1" value="1" />
+        <span id="aValue">1.0</span>
+      </div>
+
+      <div class="slider-group">
+        <label for="b">b (horizontal stretch / reflection)</label>
+        <input id="b" type="range" min="-3" max="3" step="0.1" value="1" />
+        <span id="bValue">1.0</span>
+      </div>
+
+      <div class="slider-group">
+        <label for="h">h (horizontal translation)</label>
+        <input id="h" type="range" min="-5" max="5" step="0.1" value="0" />
+        <span id="hValue">0.0</span>
+      </div>
+
+      <div class="slider-group">
+        <label for="k">k (vertical translation)</label>
+        <input id="k" type="range" min="-5" max="5" step="0.1" value="0" />
+        <span id="kValue">0.0</span>
+      </div>
+
+      <div class="buttons">
+        <button id="resetBtn">Reset</button>
+        <button id="demoBtn">Play Demo Animation</button>
+      </div>
+
+      <p class="equation" id="equation">y = 1.0 · f(1.0(x - 0.0)) + 0.0</p>
+    </section>
+
+    <section class="panel graph-panel">
+      <h2>Graph</h2>
+      <canvas id="graph" width="900" height="560"></canvas>
+      <div class="legend">
+        <span><i class="swatch original"></i> Original function</span>
+        <span><i class="swatch transformed"></i> Transformed function</span>
+      </div>
+    </section>
+
+    <section class="panel notes">
+      <h2>How it Works (VCE style)</h2>
+      <ul id="notesList"></ul>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
